@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<body>
+  <h1>Digital High-Five</h1>
+  
+  <button id="statusBtn">Check Server Status</button>
+  <button id="hiFiveBtn">Send High-Five</button>
+
+  <p id="display">Waiting for action...</p>
+
+  <script>
+    const display = document.getElementById('display');
+
+    async function updateCount() {
+      const res = await fetch('http://localhost:5000/count');
+      const data = await res.json();
+      document.getElementById('counter').innerText = `Total High-Fives: ${data.total}`;
+    }
+
+    document.getElementById('highFiveBtn').onclick = async () => {
+      display.innerText = "Sending...";
+
+      await fetch('http:/localhost:5000/highfive', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: "Ambitious Coder" })
+      });
+
+      display.innerText = "Success!";
+      updateCount();
+    };
+
+    updateCount();
+  </script>
+</body>
+</html>
