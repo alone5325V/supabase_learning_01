@@ -1,36 +1,45 @@
 <!DOCTYPE html>
 <html>
-<body>
-  <h1>Digital High-Five</h1>
-  
-  <button id="statusBtn">Check Server Status</button>
-  <button id="hiFiveBtn">Send High-Five</button>
 
-  <p id="display">Waiting for action...</p>
+<head>
+  <title>High Five App</title>
+</head>
+
+<body>
+
+  <h1>Digital High-Five</h1>
+
+
+  <button id="hiFiveBtn">Send High-Five!</button>
+  <p id="display">Click the button to start...</p>
 
   <script>
+    console.log("Script loaded and ready!");
+
+    const btn = document.getElementById('hiFiveBtn');
     const display = document.getElementById('display');
 
-    async function updateCount() {
-      const res = await fetch('http://localhost:5000/count');
-      const data = await res.json();
-      document.getElementById('counter').innerText = `Total High-Fives: ${data.total}`;
-    }
+    // 3. ATTACH THE CLICK
+    btn.onclick = async () => {
+      console.log("Button was physically clicked!"); // If this doesn't show, the ID is wrong
+      display.innerText = "Sending to server...";
 
-    document.getElementById('highFiveBtn').onclick = async () => {
-      display.innerText = "Sending...";
+      try {
+        const response = await fetch('http://localhost:5000/highfive', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: "Beginner Coder" })
+        });
 
-      await fetch('http:/localhost:5000/highfive', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: "Ambitious Coder" })
-      });
-
-      display.innerText = "Success!";
-      updateCount();
+        const data = await response.json();
+        console.log("Server responded:", data);
+        display.innerText = data.message;
+      } catch (err) {
+        console.error("Fetch Error:", err);
+        display.innerText = "Error: Could not reach server.";
+      }
     };
-
-    updateCount();
   </script>
 </body>
+
 </html>

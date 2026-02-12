@@ -1,3 +1,4 @@
+require('dotenv').config()
 const express = require('express')
 const cors = require('cors')
 const { createClient } = require('@supabase/supabase-js')
@@ -6,15 +7,16 @@ const app = express()
 app.use(cors())
 app.use(express.json())
 
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL
-const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY
+const PORT  = process.env.PORT || 5000
+const SUPABASE_URL = process.env.VITE_SUPABASE_URL
+const SUPABASE_KEY = process.env.VITE_SUPABASE_ANON_KEY
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY)
 
 app.post('/highfive', async (req, res) => {
     const { name } = req.body
 
     const { data, error } = await supabase
-        .from('high-fives')
+        .from('high_fives')
         .insert([{ sender_name: name }])
 
     if(error){
@@ -26,10 +28,10 @@ app.post('/highfive', async (req, res) => {
 
 app.get('/count', async (req, res) => {
     const { count, error } = await supabase
-        .from('high-fives')
+        .from('high_fives')
         .select('*', { count: 'exact', head: true })
 
     res.json({ total: count || 0 })
 })
 
-app.listen(5000, () => console.log("Server running on localhost: 5000"))
+app.listen(PORT, () => console.log(`Server running on localhost: ${PORT}`))
